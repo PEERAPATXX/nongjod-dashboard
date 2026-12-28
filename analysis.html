@@ -22,7 +22,7 @@
       opacity: 0.6;
     }
   </style>
-</head>
+<script src="config.js"></script></head>
 <body class="max-w-md mx-auto min-h-screen text-gray-800 pb-24">
 
   <div class="p-4 space-y-4">
@@ -125,12 +125,12 @@
     </a>
     <a href="goal.html" class="flex flex-col items-center space-y-1 hover:text-gray-600 flex-1">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-      <span>เป้าหมาย</span>
+      <span>ค่างวด</span>
     </a>
   </div>
 
   <script>
-    const WORKER_URL = "https://nongjod.hay-peerapattx-co-th.workers.dev/";
+    const WORKER_URL = NJ.url;
     let barChartInstance = null;
     let pieChartInstance = null;
     let currentDate = new Date();
@@ -229,7 +229,7 @@
 
     async function fetchSheetData(sheetName) {
       try {
-        const res = await fetch(`${WORKER_URL}?sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`);
+        const res = await njFetch(`${WORKER_URL}?sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`);
         if (!res.ok) return [];
         const data = await res.json();
         return data.items || [];
@@ -380,15 +380,15 @@
       let cleanName = "User";
 
       try {
-        await liff.init({ liffId: "2010951712-Th0lITIH" });
+        await liff.init({ liffId: NJ.liff });
         if (liff.isLoggedIn()) {
           const profile = await liff.getProfile();
-          cleanName = cleanDisplayName(profile.displayName);
+          cleanName = NJ.prefix;
         } else {
-          cleanName = cleanDisplayName("Peerapat");
+          cleanName = NJ.prefix;
         }
       } catch (e) {
-        cleanName = cleanDisplayName("Peerapat");
+        cleanName = NJ.prefix;
       }
 
       const currentYYYY = selectedDate.getFullYear();

@@ -86,7 +86,7 @@
       display: none;
     }
   </style>
-</head>
+<script src="config.js"></script></head>
 <body onload="main()" class="p-4 text-gray-800 max-w-md mx-auto min-h-screen pb-20">
 
   <div id="calendarBackdrop" onclick="closeCalendarPicker()"></div>
@@ -94,7 +94,7 @@
   <!-- Header Profile & ปุ่มเลือกบัญชี -->
   <div class="bg-white p-4 rounded-2xl shadow-sm mb-4 border border-pink-100">
     <div class="flex items-center space-x-3 mb-3">
-      <img id="userPicture" class="w-12 h-12 rounded-full border-2 border-pink-400 bg-pink-50 object-cover" src="https://via.placeholder.com/150" alt="Profile" crossorigin="anonymous">
+      <img id="userPicture" class="w-12 h-12 rounded-full border-2 border-pink-400 bg-pink-50 object-cover" src="image/mascot-head.png" alt="Profile" crossorigin="anonymous">
       <div>
         <h2 id="userName" class="font-bold text-lg leading-tight text-gray-800">กำลังโหลด...</h2>
       </div>
@@ -152,7 +152,7 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation Bar (เพิ่มปุ่มโหมดจับคู่แล้ว) -->
+  <!-- Bottom Navigation Bar (เพิ่มปุ่มตั้งค่าแล้ว) -->
   <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-100 px-3 py-2 flex justify-around items-center z-40 text-center text-[11px] text-gray-400">
     <a href="index.html" class="flex flex-col items-center space-y-1 text-pink-600 font-semibold flex-1">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 00-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -162,13 +162,13 @@
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
       <span>วิเคราะห์</span>
     </a>
-    <a href="match.html" class="flex flex-col items-center space-y-1 hover:text-gray-600 flex-1">
+    <a href="setting.html" class="flex flex-col items-center space-y-1 hover:text-gray-600 flex-1">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.684a4.5 4.5 0 00-5.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-      <span>โหมดจับคู่</span>
+      <span>ตั้งค่า</span>
     </a>
     <a href="goal.html" class="flex flex-col items-center space-y-1 hover:text-gray-600 flex-1">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-      <span>เป้าหมาย</span>
+      <span>ค่างวด</span>
     </a>
   </div>
 
@@ -229,7 +229,7 @@
   </div>
 
   <script>
-    const WORKER_URL = "https://nongjod.hay-peerapattx-co-th.workers.dev/";
+    const WORKER_URL = NJ.url;
     let currentType = "รายจ่าย";
     let myChart = null;
     let rawAllItems = [];
@@ -324,14 +324,14 @@
       updateCalendarUI();
       
       try {
-        await liff.init({ liffId: "2010951712-Th0lITIH" });
+        await liff.init({ liffId: NJ.liff });
         
         if (!liff.isLoggedIn()) {
           liff.login();
           return;
         } else {
           const profile = await liff.getProfile();
-          cleanUserName = cleanDisplayName(profile.displayName);
+          cleanUserName = NJ.prefix;
           
           const initialDate = filterStartDate || new Date();
           targetSheetName = getMonthYearSheetName(cleanUserName, initialDate);
@@ -438,7 +438,7 @@
         urlObj.searchParams.set("accountType", currentAccountType);
         urlObj.searchParams.set("db", currentAccountType === 'sub' ? 'secondary' : 'primary');
 
-        const res = await fetch(urlObj.toString());
+        const res = await njFetch(urlObj.toString());
         const data = await res.json();
         
         rawAllItems = data.items || [];
@@ -657,13 +657,13 @@
 
           html += `
             <div onclick='openEditModalByData(this)' 
-                 data-item='${JSON.stringify(item).replace(/'/g, "&apos;")}'
+                 data-item='${safe(JSON.stringify(item)).replace(/'/g, "&apos;")}'
                  class="flex justify-between items-center p-3.5 rounded-2xl border border-gray-100 bg-white shadow-xs hover:border-pink-200 cursor-pointer active:scale-98 transition">
               <div class="space-y-1">
-                <p class="font-bold text-sm text-gray-800 leading-tight">${title}</p>
+                <p class="font-bold text-sm text-gray-800 leading-tight">${safe(title)}</p>
                 <div class="flex items-center space-x-2 text-[11px] text-gray-400">
-                  <span>${item.timeOnly}</span>
-                  ${categoryBadge ? `<span class="bg-gray-100 text-gray-500 px-2 py-0.5 rounded-md text-[10px]">${categoryBadge}</span>` : ''}
+                  <span>${safe(item.timeOnly)}</span>
+                  ${categoryBadge ? `<span class="bg-gray-100 text-gray-500 px-2 py-0.5 rounded-md text-[10px]">${safe(categoryBadge)}</span>` : ''}
                 </div>
               </div>
               <div class="flex items-center space-x-1">
@@ -759,7 +759,7 @@
       btnSave.innerText = "กำลังบันทึก...";
 
       try {
-        const response = await fetch(WORKER_URL, {
+        const response = await njFetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -800,7 +800,7 @@
       btnDelete.innerText = "กำลังลบ...";
 
       try {
-        const response = await fetch(WORKER_URL, {
+        const response = await njFetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

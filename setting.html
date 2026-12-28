@@ -10,12 +10,13 @@
   <style>
     body { font-family: 'Prompt', sans-serif; background-color: #F8F9FA; }
   </style>
-</head>
+<script src="config.js"></script></head>
 <body class="p-4 text-gray-800 max-w-md mx-auto min-h-screen pb-10">
+<a class="block mb-4 text-pink-600" href="index.html">‹ กลับหน้าสรุป</a>
 
   <!-- Header Profile (ดึงจาก LINE LIFF) -->
   <div class="bg-white p-4 rounded-2xl shadow-sm mb-4 border border-pink-100 flex items-center space-x-3">
-    <img id="userPicture" class="w-12 h-12 rounded-full border-2 border-pink-400 bg-pink-50 object-cover" src="https://via.placeholder.com/150" alt="Profile">
+    <img id="userPicture" class="w-12 h-12 rounded-full border-2 border-pink-400 bg-pink-50 object-cover" src="image/mascot-head.png" alt="Profile">
     <div class="overflow-hidden">
       <h2 id="userName" class="font-bold text-lg leading-tight text-gray-800 truncate">กำลังเชื่อมต่อ LINE...</h2>
       <p id="userIdDisplay" class="text-[10px] text-gray-400 font-mono truncate">ID: Loading...</p>
@@ -57,8 +58,8 @@
   </div>
 
   <script>
-    const WORKER_URL = "https://nongjod.hay-peerapattx-co-th.workers.dev/";
-    const LIFF_ID = "2010951712-eMXtE6uR";
+    const WORKER_URL = NJ.url;
+    const LIFF_ID = NJ.liff;
 
     document.addEventListener("DOMContentLoaded", function() {
       initApp();
@@ -84,7 +85,7 @@
         }
       } catch (err) {
         console.warn("LIFF Init Failed or Dev Mode:", err);
-        setupUserProfile("U_TEST_USER_DEV", "โหมดทดสอบ (Dev Mode)", null);
+        alert("เปิดผ่าน LINE เพื่อเข้าสู่ระบบ");return;
         renderDefaultDeductions();
       }
     }
@@ -101,7 +102,7 @@
     // 🌟 ฟังก์ชันโหลดข้อมูล Config เก่าขึ้นฟอร์ม
     async function loadExistingUserConfig(userId) {
       try {
-        const res = await fetch(`${WORKER_URL}?action=get_config&userId=${userId}`);
+        const res = await njFetch(`${WORKER_URL}?action=get_config&userId=${userId}`);
         const data = await res.json();
         
         if (data && data.config) {
@@ -139,7 +140,7 @@
       const div = document.createElement('div');
       div.className = 'flex items-center space-x-2 deduction-item';
       div.innerHTML = `
-        <input type="text" class="ded-name flex-[2] p-2.5 border border-pink-100 rounded-xl text-xs focus:outline-none focus:border-pink-400" placeholder="รายการ เช่น ค่าน้ำมัน" value="${name}" required>
+        <input type="text" class="ded-name flex-[2] p-2.5 border border-pink-100 rounded-xl text-xs focus:outline-none focus:border-pink-400" placeholder="รายการ เช่น ค่าน้ำมัน" value="${safe(name)}" required>
         <input type="number" class="ded-amount flex-1 p-2.5 border border-pink-100 rounded-xl text-xs font-bold text-pink-600 focus:outline-none focus:border-pink-400" placeholder="บาท" value="${amount}" required>
         <button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 bg-red-50 text-red-500 rounded-xl flex items-center justify-center font-bold text-sm hover:bg-red-100">✕</button>
       `;
@@ -170,7 +171,7 @@
       });
 
       try {
-        const res = await fetch(WORKER_URL, {
+        const res = await njFetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
